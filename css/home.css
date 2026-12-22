@@ -8,17 +8,10 @@
   align-items: center;
   justify-content: center;
   /* min-height : la section hero occupe au moins tout l'écran,
-     mais la page peut scroller en dessous (pour la FAQ future) */
+     les cartes sont en dessous */
   min-height: calc(100vh - var(--nav-h) - 52px);
   text-align: center;
   padding: 40px 24px 80px;
-}
-
-.home-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
 }
 
 /* Images flanquant le titre */
@@ -65,7 +58,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--text);
-  margin-bottom: 14px;
+  margin-bottom: 26px;
 }
 
 .home-sub {
@@ -204,7 +197,7 @@
 @media (max-width: 700px) {
   .home-hero { min-height: 0; padding: 28px 16px 36px; }
   .home-logo { width: 180px; height: 180px; }
-  .home-greeting { font-size: 40px; margin-bottom: 4px; }
+  .home-greeting { font-size: 40px; margin-bottom: 16px; }
   .home-intro { padding: 0; font-size: 16px; }
 
   .home-characters { gap: 12px; }

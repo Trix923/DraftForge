@@ -24,22 +24,35 @@ Le site est en HTML, CSS et JavaScript, sans dépendance à installer ni étape 
 
 Une connexion internet est nécessaire : la liste et les images des champions viennent de Data Dragon, le service de données de Riot Games.
 
+Les drafts, tier lists et tableaux sont enregistrés dans le navigateur (`localStorage`), jamais envoyés ailleurs.
+
 ## Organisation des fichiers
 
-| Fichiers | Rôle |
-| --- | --- |
-| `index.html`, `home.css` | Page d'accueil |
-| `draft.html`, `draft.css`, `draft.js` | Simulateur de draft |
-| `tierlist.html`, `tierlist.css`, `tierlist.js` | Tier list |
-| `board.html`, `board.css`, `board.js` | Tableau stratégique |
-| `shared.js` | Traductions, rôles des champions, navigation |
-| `style.css` | Styles communs aux quatre pages |
+```
+index.html, draft.html, tierlist.html, board.html   Les quatre pages
+css/
+  base.css           Styles communs : couleurs, menu, boutons, popup
+  home.css, draft.css, tierlist.css, board.css
+js/
+  translations.js    Textes en anglais, français et espagnol
+  common.js          Langue, menu, bas de page, popup
+  champions.js       Liste des champions, rôles, recherche
+  draft.js, tierlist.js, board.js
+assets/
+  img/  flags/  fonts/
+```
+
+### Modifications courantes
+
+- **Nouveau champion** : il apparaît tout seul. Ajouter seulement son rôle dans `CHAMPION_ROLES` (`js/champions.js`).
+- **Texte** : modifier la clé dans les trois langues de `js/translations.js`.
+- **Couleurs** : modifier les variables en haut de `css/base.css`.
 
 ## Licence
 
 Le code est sous licence MIT (voir `LICENSE`).
 
-Cette licence ne couvre ni les éléments de League of Legends (images des champions, carte, noms), qui appartiennent à Riot Games, ni la police Coolvetica, qui garde sa propre licence.
+Cette licence ne couvre ni les éléments de League of Legends (images des champions, carte, noms), qui appartiennent à Riot Games, ni la police Coolvetica, qui garde sa propre licence. Les drapeaux viennent de [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (licence MIT).
 
 ## Mention Riot Games
 
