@@ -1,0 +1,22 @@
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+
+# Fichiers temporaires et journaux
+*.log
+*.tmp
+*.bak
+
+# Secrets
+.env
+.env.*
+
+# Node, si le projet en utilise un jour
+node_modules/
+dist/

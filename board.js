@@ -74,19 +74,26 @@ function applyTransform() {
 // RESIZE CANVAS (à la taille du conteneur, dpr inclus)
 // ============================================================
 function resizeCanvas() {
-  const dpr  = window.devicePixelRatio || 1
-  const data = canvas.toDataURL()
-  const w    = mapOuter.clientWidth
-  const h    = mapOuter.clientHeight
+  const dpr = window.devicePixelRatio || 1
+  const w   = mapOuter.clientWidth
+  const h   = mapOuter.clientHeight
   if (!w || !h) return
-  canvas.width  = w * dpr
-  canvas.height = h * dpr
+  const newW = Math.round(w * dpr)
+  const newH = Math.round(h * dpr)
+  // Sur téléphone, la barre d'adresse déclenche "resize" sans changer la carte
+  if (canvas.width === newW && canvas.height === newH) return
+
+  // Copier le dessin avant de redimensionner (changer width/height l'efface)
+  const copy = document.createElement("canvas")
+  copy.width  = canvas.width
+  copy.height = canvas.height
+  copy.getContext("2d").drawImage(canvas, 0, 0)
+
+  canvas.width  = newW
+  canvas.height = newH
   canvas.style.width  = w + "px"
   canvas.style.height = h + "px"
-  // Redessiner l'état précédent
-  const img = new Image()
-  img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-  img.src = data
+  ctx.drawImage(copy, 0, 0, newW, newH)
 }
 
 // ============================================================
@@ -107,7 +114,7 @@ function pushUndo() {
     canvas: ctx.getImageData(0, 0, canvas.width, canvas.height),
     tokens: snapshotTokens(),
   })
-  if (bs.undoStack.length > 50) bs.undoStack.shift()
+  if (bs.undoStack.length > 20) bs.undoStack.shift() // ~5 à 8 Mo par étape
   bs.redoStack = []
   updateUndoRedoBtns()
   updateClearBtn()
@@ -272,28 +279,20 @@ function renderToken(tok) {
   el.style.top  = (tok.yPct * 100) + "%"
   const img = document.createElement("img"); img.src = tok.imgSrc; img.alt = tok.champId
   el.appendChild(img); tokensEl.appendChild(el)
-  // Drag vers le strip pour supprimer
-  el.draggable = true
-  el.addEventListener("dragstart", function(e) {
-    e.dataTransfer.setData("tokenId", String(tok.id))
-    e.stopPropagation()
-  })
   el.addEventListener("mousedown",  ev => startTokenDrag(ev, tok, el))
   el.addEventListener("touchstart", ev => startTokenDrag(ev, tok, el), { passive: false })
 }
 
-function removeToken(id) {
-  pushUndo()
-  bs.tokens = bs.tokens.filter(t => t.id !== id)
-  const el = tokensEl.querySelector(`[data-id="${id}"]`); if (el) el.remove()
-  saveBoard()
-}
-
+// Déplacer un champion. Le relâcher hors de la carte le supprime.
 function startTokenDrag(e, tok, el) {
   e.preventDefault(); e.stopPropagation()
-  pushUndo()
+  const strip = bel("board-champs-strip")
+  let moved   = false
+  let outside = false
+
   function onMove(ev) {
     ev.preventDefault()
+    if (!moved) { pushUndo(); moved = true }
     const client = ev.touches ? ev.touches[0] : ev
     // Position dans l'espace map (tokens est dans mapInner = espace transformé)
     const tokensRect = tokensEl.getBoundingClientRect()
@@ -301,18 +300,31 @@ function startTokenDrag(e, tok, el) {
     tok.yPct = Math.max(0, Math.min(1, (client.clientY - tokensRect.top)  / tokensRect.height))
     el.style.left = (tok.xPct * 100) + "%"
     el.style.top  = (tok.yPct * 100) + "%"
+
+    const under = document.elementFromPoint(client.clientX, client.clientY)
+    outside = !under || !mapOuter.contains(under)
+    el.classList.toggle("removing", outside)
+    strip.classList.toggle("drag-remove", outside)
   }
   function onUp() {
+    document.removeEventListener("mousemove",   onMove)
+    document.removeEventListener("mouseup",     onUp)
+    document.removeEventListener("touchmove",   onMove)
+    document.removeEventListener("touchend",    onUp)
+    document.removeEventListener("touchcancel", onUp)
+    strip.classList.remove("drag-remove")
+    if (!moved) return
+    if (outside) {
+      bs.tokens = bs.tokens.filter(t => t.id !== tok.id)
+      el.remove()
+    }
     saveBoard()
-    document.removeEventListener("mousemove",  onMove)
-    document.removeEventListener("mouseup",    onUp)
-    document.removeEventListener("touchmove",  onMove)
-    document.removeEventListener("touchend",   onUp)
   }
-  document.addEventListener("mousemove",  onMove)
-  document.addEventListener("mouseup",    onUp)
-  document.addEventListener("touchmove",  onMove, { passive: false })
-  document.addEventListener("touchend",   onUp)
+  document.addEventListener("mousemove",   onMove)
+  document.addEventListener("mouseup",     onUp)
+  document.addEventListener("touchmove",   onMove, { passive: false })
+  document.addEventListener("touchend",    onUp)
+  document.addEventListener("touchcancel", onUp)
 }
 
 function handleDropOnMap(e) {
@@ -330,7 +342,9 @@ function handleDropOnMap(e) {
 // CLEAR / EXPORT
 // ============================================================
 function updateClearBtn() {
-  const hasContent = bs.tokens.length > 0 || bs.undoStack.length > 0
+  const hasContent = bs.tokens.length > 0
+    || bs.undoStack.length > 0
+    || localStorage.getItem("draftforge_board") !== null
   const btn = document.getElementById("btn-clear")
   btn.disabled            = !hasContent
   btn.style.opacity       = hasContent ? "" : "0.35"
@@ -341,19 +355,24 @@ function clearBoard() {
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   bs.undoStack = []; bs.redoStack = []
   tokensEl.innerHTML = ""; bs.tokens = []
+  localStorage.removeItem("draftforge_board")
   updateUndoRedoBtns()
   updateClearBtn()
-  localStorage.removeItem("draftforge_board")
 }
 
 // ============================================================
 // SAUVEGARDE / RESTAURATION
 // ============================================================
 function saveBoard() {
-  localStorage.setItem("draftforge_board", JSON.stringify({
-    tokens: bs.tokens,
-    canvasData: canvas.toDataURL("image/png"),
-  }))
+  try {
+    localStorage.setItem("draftforge_board", JSON.stringify({
+      tokens: bs.tokens,
+      canvasData: canvas.toDataURL("image/png"),
+    }))
+  } catch(e) {
+    console.warn("Sauvegarde du board impossible (stockage plein)")
+  }
+  updateClearBtn()
 }
 
 function restoreBoard() {
@@ -361,13 +380,20 @@ function restoreBoard() {
   if (!raw) return
   try {
     const saved = JSON.parse(raw)
-    if (saved.tokens) { bs.tokens = saved.tokens; bs.tokens.forEach(t => renderToken(t)) }
+    if (saved.tokens) {
+      bs.tokens = saved.tokens
+      bs.tokens.forEach(function(tok) {
+        tok.id = tokenIdCounter++ // id unique, même après rechargement
+        renderToken(tok)
+      })
+    }
     if (saved.canvasData) {
       const img = new Image()
       img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       img.src = saved.canvasData
     }
   } catch(e) { localStorage.removeItem("draftforge_board") }
+  updateClearBtn()
 }
 
 // ============================================================
@@ -402,7 +428,7 @@ async function loadBoardChamps() {
     const card = document.createElement("div")
     card.className    = "board-champ-card"
     card.draggable    = true
-    card.dataset.name = champ.name.toLowerCase()
+    card.dataset.name = normalizeName(champ.name)
     card.title        = champ.name
     const img = document.createElement("img"); img.src = imgSrc; img.alt = champ.name; img.loading = "lazy"
     card.appendChild(img); strip.appendChild(card)
@@ -553,25 +579,9 @@ function initBoard() {
   tokensEl.addEventListener("dragover", e => e.preventDefault())
   tokensEl.addEventListener("drop",     handleDropOnMap)
 
-  // Strip champions : drop d'un token = suppression (comme tier list → pool)
-  const strip = bel("board-champs-strip")
-  strip.addEventListener("dragover", function(e) {
-    e.preventDefault()
-    strip.classList.add("drag-remove")
-  })
-  strip.addEventListener("dragleave", function() {
-    strip.classList.remove("drag-remove")
-  })
-  strip.addEventListener("drop", function(e) {
-    e.preventDefault()
-    strip.classList.remove("drag-remove")
-    const tokenId = parseInt(e.dataTransfer.getData("tokenId"))
-    if (!isNaN(tokenId)) removeToken(tokenId)
-  })
-
   // Recherche
   bel("board-search").addEventListener("input", function() {
-    const s = this.value.toLowerCase()
+    const s = normalizeName(this.value)
     document.querySelectorAll(".board-champ-card").forEach(c => {
       c.classList.toggle("hidden", !c.dataset.name.includes(s))
     })

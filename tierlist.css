@@ -199,3 +199,51 @@
 .tl-title-input::placeholder { color: var(--text-dim); }
 .tl-title-input:focus { color: var(--text); }
 
+/* ── Champion sélectionné au clic / au doigt ── */
+.tl-champ.selected { outline: 3px solid var(--gold); outline-offset: -1px; box-shadow: 0 0 14px var(--gold-glow); }
+
+/* Barre de choix du tier : petits écrans seulement */
+.tl-quickbar { display: none; }
+
+/* Sans souris, le bouton de couleur doit rester visible */
+@media (hover: none) {
+  .tier-color-btn { opacity: 1; width: 20px; height: 20px; }
+}
+
+/* ── Petits écrans ── */
+@media (max-width: 900px) {
+  .tl-title-row { flex-wrap: wrap; justify-content: space-between; }
+  .tl-title-input { position: static; transform: none; order: -1; width: 100%; font-size: 22px; padding: 6px; }
+
+  .tl-quickbar.active {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    background: var(--panel); border-top: 2px solid var(--gold);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+  }
+  .tl-quick-btn {
+    min-width: 44px; height: 44px; padding: 0 10px; border-radius: var(--r);
+    max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 20px; font-weight: 700; color: rgba(0,0,0,0.72);
+  }
+  .tl-quick-cancel { background: rgba(220,60,60,0.75); color: #fff; }
+}
+
+@media (max-width: 700px) {
+  .tl-wrapper { padding: 10px; }
+  #tl-tiers { padding: 5px; }
+  .tier-row-wrap { gap: 5px; }
+  .tier-row, .tier-drop-area, .tier-col { min-height: 62px; }
+  .tier-col { padding: 4px; min-width: 0; }
+  .tier-label { width: 48px; }
+  .tier-label-text { font-size: 22px; }
+  .tl-champ { width: 54px; }
+  .tl-champ span { font-size: 10px; padding: 2px; }
+  .tl-search { width: 100%; font-size: 16px; }
+  .role-btn { padding: 8px 11px; }
+  .tl-pool { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+  .tl-pool .tl-champ { width: auto; }
+  .color-palette { grid-template-columns: repeat(4, 34px); }
+  .color-swatch { width: 34px; height: 34px; }
+}

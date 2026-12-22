@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2139103281738714"
-     crossorigin="anonymous"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DraftForge — Tier List</title>
@@ -61,7 +59,7 @@
       <div class="tl-title-left">
         <button class="btn" id="tl-add-tier" data-i18n="tlAddTier"></button>
       </div>
-      <input type="text" id="tl-title" class="tl-title-input" data-i18n-placeholder="tlTitlePlaceholder" maxlength="60">
+      <input type="text" id="tl-title" class="tl-title-input" data-i18n-ph="tlTitlePlaceholder" maxlength="60">
       <div class="tl-title-actions">
         <button class="btn btn-danger" id="tl-reset" data-i18n="tlReset"></button>
       </div>
@@ -86,6 +84,9 @@
     </div>
   </div>
 
+
+  <!-- Choix du tier au doigt (petits écrans), affiché quand un champion est sélectionné -->
+  <div class="tl-quickbar" id="tl-quickbar"></div>
 
   <!-- Popup confirmation reset -->
   <div class="confirm-overlay" id="tl-confirm-reset-overlay">
@@ -112,7 +113,6 @@
   </div>
 
   <footer class="site-footer">
-    <span class="footer-patreon"><span data-i18n="footerSupport"></span> <a class="footer-link" href="https://www.patreon.com/c/Trix92?vanity=user" target="_blank">Patreon</a></span>
     <span data-i18n="footerNote"></span>
     <span class="footer-sep">·</span>
     <span><span data-i18n="createdBy"></span> <a class="footer-link" href="https://x.com/Trix9232" target="_blank">Trix</a></span>
@@ -121,8 +121,5 @@
 
   <script src="shared.js"></script>
   <script src="tierlist.js"></script>
-
-  <div class="ad-wrap ad-wrap-left"><div class="ad-tag">Ad</div><div class="ad-slot"><span class="ad-slot-msg">Vous utilisez un bloqueur de publicités.<br><br>Si vous appréciez le site, pensez à le désactiver pour nous soutenir 🙏</span></div></div>
-  <div class="ad-wrap ad-wrap-right"><div class="ad-tag">Ad</div><div class="ad-slot"><span class="ad-slot-msg">Vous utilisez un bloqueur de publicités.<br><br>Si vous appréciez le site, pensez à le désactiver pour nous soutenir 🙏</span></div></div>
 </body>
 </html>

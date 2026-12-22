@@ -60,12 +60,13 @@ const state = {
 // On sérialise l'état de la draft à chaque action.
 // Set et les slots visuels sont convertis en formats JSON-safe.
 // ============================================================
+let saveReady = false // passe à true une fois la sauvegarde précédente relue
+
 function saveState() {
+  if (!saveReady) return
   // Capturer le contenu actuel de chaque slot
   const slots = []
   document.querySelectorAll(".pick-slot, .ban-slot").forEach(function(slot) {
-    const img = slot.querySelector("img.slot-splash, img.slot-icon, img.ban-slot img")
-    const banImg = slot.classList.contains("ban-slot") ? slot.querySelector("img") : null
     slots.push({
       team:      slot.dataset.team,
       type:      slot.classList.contains("ban-slot") ? "ban" : "pick",
@@ -139,7 +140,7 @@ function restoreVisuals(saved) {
   renderGameDots()
   renderNextBtn()
   if (state.currentTurn > 0 || state.currentGame > 1) lockBO()
-  if (state.currentTurn > 0 || state.currentGame > state.seriesFormat) lockControls()
+  if (state.currentTurn > 0 || isSeriesOver()) lockControls()
 }
 
 
@@ -148,6 +149,18 @@ function restoreVisuals(saved) {
 // UTILITAIRES
 // ============================================================
 function el(id) { return document.getElementById(id) }
+
+function countWins(team) { return state.wins.filter(w => w === team).length }
+
+// Vainqueur de la série ("blue", "red") ou null si elle n'est pas finie :
+// 1 victoire en BO1, 2 en BO3, 3 en BO5
+function getSeriesWinner() {
+  const needed = Math.floor(state.seriesFormat / 2) + 1
+  if (countWins("blue") >= needed) return "blue"
+  if (countWins("red")  >= needed) return "red"
+  return null
+}
+function isSeriesOver() { return getSeriesWinner() !== null }
 
 function getPhaseKey(turn) {
   if (turn < 6)  return "phase1bans"
@@ -165,7 +178,7 @@ function getSlot(team, type, index) {
 // ============================================================
 function renderGameDots() {
   const container  = el("game-dots")
-  const seriesOver = state.currentGame > state.seriesFormat
+  const seriesOver = isSeriesOver()
   container.innerHTML = ""
   for (let i = 1; i <= state.seriesFormat; i++) {
     const dot    = document.createElement("div")
@@ -181,7 +194,7 @@ function renderGameDots() {
     if (i === state.currentGame && !seriesOver) dot.classList.add("current")
     container.appendChild(dot)
   }
-  el("game-label").textContent = `${t("game")} ${Math.min(state.currentGame, state.seriesFormat)} / ${state.seriesFormat}`
+  el("game-label").textContent = `${t("game")} ${seriesOver ? state.wins.length : state.currentGame} / ${state.seriesFormat}`
 }
 
 // ============================================================
@@ -193,12 +206,13 @@ function renderTurnIndicator() {
   const actEl   = el("turn-action")
   const phaseEl = el("turn-phase")
 
-  if (state.currentGame > state.seriesFormat) {
-    ind.className = "turn-indicator turn-done"
-    teamEl.textContent  = t("seriesDone")
+  if (isSeriesOver()) {
+    const winner = getSeriesWinner()
+    ind.className = "turn-indicator turn-" + winner
+    teamEl.textContent  = `${t(winner === "blue" ? "winBlue" : "winRed")} ${countWins(winner)}–${state.wins.length - countWins(winner)}`
     actEl.className     = "turn-action action-done"
     actEl.textContent   = ""
-    phaseEl.textContent = ""
+    phaseEl.textContent = t("seriesDone")
     return
   }
   if (state.draftFinished) {
@@ -231,7 +245,7 @@ function highlightActiveSlot() {
   document.querySelectorAll(".pick-slot, .ban-slot").forEach(s => s.classList.remove("slot-active"))
   // Ne rien surligner si la draft est finie, la série terminée, ou le tour hors limites
   if (state.draftFinished) return
-  if (state.currentGame > state.seriesFormat) return
+  if (isSeriesOver()) return
   if (state.currentTurn >= DRAFT_ORDER.length) return
   const step    = DRAFT_ORDER[state.currentTurn]
   const domTeam = state.sidesSwapped ? (step.team === "blue" ? "red" : "blue") : step.team
@@ -244,7 +258,7 @@ function highlightActiveSlot() {
 // ============================================================
 function renderNextBtn() {
   renderWinButtons()
-  const seriesOver  = state.currentGame > state.seriesFormat
+  const seriesOver  = isSeriesOver()
   const nothingDone = state.currentTurn === 0 && !state.draftFinished
 
   // Griser "Reset Picks/Bans" si série terminée ou rien encore fait
@@ -297,7 +311,10 @@ function unlockControls() {
 // ============================================================
 // FLASH DES BOUTONS DE VICTOIRE
 // ============================================================
+function showButton(id) { el(id).scrollIntoView({ behavior: "smooth", block: "nearest" }) }
+
 function flashWinButtons() {
+  showButton("btn-win-blue")
   const blue = el("btn-win-blue")
   const red  = el("btn-win-red")
   blue.classList.remove("btn-flash")
@@ -314,6 +331,7 @@ function flashWinButtons() {
 
 // Flash du bouton "Reset série" quand la série est terminée
 function flashResetSeries() {
+  showButton("btn-reset-series")
   const btn = el("btn-reset-series")
   btn.classList.remove("btn-flash")
   void btn.offsetWidth
@@ -326,15 +344,13 @@ function flashResetSeries() {
 // ============================================================
 function assignChampion(champion) {
   // Série terminée : flash le bouton reset série
-  if (state.currentGame > state.seriesFormat) {
+  if (isSeriesOver()) {
     flashResetSeries()
     return
   }
   // Draft finie et BO > 1 : flash les boutons de victoire
   if (state.draftFinished) {
-    if (state.currentGame <= state.seriesFormat) {
-      flashWinButtons()
-    }
+    flashWinButtons()
     return
   }
   if (state.usedChampions.has(champion.id)) return
@@ -378,15 +394,16 @@ function assignChampion(champion) {
   highlightActiveSlot()
   renderTurnIndicator()
   renderNextBtn()
-  markInteraction()
   saveState()
+  // Sur téléphone, les boutons de victoire sont tout en haut de la page
+  if (state.draftFinished) showButton("btn-win-blue")
 }
 
 // ============================================================
 // FILTRAGE
 // ============================================================
 function filterChampions() {
-  const search = el("search-input").value.toLowerCase().trim()
+  const search = normalizeName(el("search-input").value)
   const role   = state.roleFilter
   document.querySelectorAll(".champ-card").forEach(function(card) {
     const nameOk = card.dataset.name.includes(search)
@@ -430,7 +447,7 @@ function resetGame() {
   highlightActiveSlot()
   renderTurnIndicator()
   renderNextBtn()
-  clearSave()
+  saveState()
 }
 
 // ============================================================
@@ -459,7 +476,7 @@ function resetSeries(keepNames = false, keepSides = false) {
 // ENREGISTRER LE VAINQUEUR ET PASSER À LA GAME SUIVANTE
 // ============================================================
 function recordWinAndNext(winner) {
-  if (!state.draftFinished || state.currentGame > state.seriesFormat) return
+  if (!state.draftFinished || isSeriesOver()) return
 
   state.wins[state.currentGame - 1] = winner
 
@@ -472,16 +489,13 @@ function recordWinAndNext(winner) {
   state.currentGame++
   resetGame()
   renderGameDots()
-  renderWinButtons()
-  saveState()
 }
 
 // Affiche/masque les boutons de victoire
 function renderWinButtons() {
   // Afficher les boutons de victoire pour TOUS les formats (y compris BO1)
   // dès que la draft est finie et qu'on n'est pas au-delà du max de games
-  const show = state.draftFinished
-    && state.currentGame <= state.seriesFormat
+  const show = state.draftFinished && !isSeriesOver()
 
   el("btn-win-blue").style.display = show ? "inline-flex" : "none"
   el("btn-win-red").style.display  = show ? "inline-flex" : "none"
@@ -499,6 +513,8 @@ function swapSides() {
   else                    { fpBlue.classList.remove("hidden"); fpRed.classList.add("hidden") }
   renderTurnIndicator()
   highlightActiveSlot()
+  renderNextBtn()
+  saveState()
 }
 
 // ============================================================
@@ -514,7 +530,7 @@ async function loadChampions() {
     const card = document.createElement("div")
     card.className    = "champ-card"
     card.dataset.id   = champ.id
-    card.dataset.name = champ.name.toLowerCase()
+    card.dataset.name = normalizeName(champ.name)
     card.dataset.tags = champ.tags.map(t => t.toLowerCase()).join(",")
 
     const img = document.createElement("img")
@@ -555,6 +571,7 @@ async function loadChampions() {
       clearSave()
     }
   }
+  saveReady = true
 }
 
 // ============================================================
@@ -580,7 +597,7 @@ function init() {
   // Placeholders des noms d'équipe
   document.querySelectorAll(".team-name-input").forEach(function(input) {
     input.placeholder = t(input.dataset.default)
-    input.addEventListener("input", renderNextBtn)
+    input.addEventListener("input", function() { renderNextBtn(); saveState() })
   })
 
   // Boutons BO — verrouillés dès qu'une draft a commencé dans la série
@@ -618,7 +635,7 @@ function init() {
   el("btn-reset-series").addEventListener("click", function() {
     // Pas de popup si la série est terminée (currentGame > seriesFormat)
     // car c'est le seul moyen de continuer
-    if (state.currentGame > state.seriesFormat) {
+    if (isSeriesOver()) {
       resetSeries()
       return
     }

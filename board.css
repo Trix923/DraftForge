@@ -151,6 +151,8 @@
 .board-token.team-red  { border-color: #ff5050; }
 .board-token.team-blue { border-color: #4a9eff; }
 .board-token img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.board-token.removing { opacity: 0.35; border-color: #dc3c3c; }
+
 /* ── Barre champions ── */
 .board-champs-bar {
   display: flex;
@@ -227,4 +229,27 @@
   background: rgba(220,60,60,0.08);
   outline: 2px dashed rgba(220,60,60,0.5);
   border-radius: var(--r);
+}
+
+/* ── Petits écrans ── */
+@media (max-width: 900px) {
+  .board-toolbar { justify-content: space-between; gap: 8px; }
+  .board-toolbar-center {
+    position: static; transform: none; order: 3;
+    width: 100%; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .board-page { padding-top: 8px; }
+  .board-toolbar { padding: 8px; }
+  .board-action { padding: 4px 10px; font-size: 12px; }
+  .board-color { width: 30px; height: 30px; }
+
+  .board-champs-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+  .board-champs-left { flex-direction: row; gap: 8px; }
+  .board-champ-search { flex: 1; min-width: 0; width: 0; font-size: 16px; }
+  .board-champs-strip { flex: none; }
+
+  .board-token { width: 38px; height: 38px; border-width: 2px; }
 }

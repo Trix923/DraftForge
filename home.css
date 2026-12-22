@@ -200,4 +200,22 @@
   text-decoration: none;
 }
 
+/* ── Petits écrans ── */
+@media (max-width: 700px) {
+  .home-hero { min-height: 0; padding: 28px 16px 36px; }
+  .home-logo { width: 180px; height: 180px; }
+  .home-greeting { font-size: 40px; margin-bottom: 4px; }
+  .home-intro { padding: 0; font-size: 16px; }
 
+  .home-characters { gap: 12px; }
+  .ornn-img { height: 150px; flex-shrink: 1; min-width: 0; }
+  .jayce-right { height: 130px; }
+
+  .home-features { margin: 16px auto 40px; padding: 0 16px; gap: 24px; }
+  .home-card { flex-direction: column; width: 100%; }
+  .home-card-right { flex-direction: column-reverse; }
+  .home-card-img-wrap { width: 100%; height: 170px; }
+  .home-card-img { object-position: center 20%; }
+  .home-card-body { padding: 20px; }
+  .home-card-title { font-size: 24px; }
+}

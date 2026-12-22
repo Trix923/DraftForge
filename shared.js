@@ -22,7 +22,6 @@ const TRANSLATIONS = {
     homeBoardDesc:  "Place champion tokens directly on the Summoner's Rift map. Draw plays, annotate positions, and visualize your team compositions in a clear visual format.",
     homeBoardBtn:   "Go to Board",
     footerNote:  "Fan project — not affiliated with Riot Games.",
-    footerSupport: "Support on",
     // Draft
     blueTeam: "Blue Team", redTeam: "Red Team",
     bans: "Bans", picks: "Picks", all: "All", firstPick: "First Pick",
@@ -55,7 +54,6 @@ const TRANSLATIONS = {
     homeBoardDesc:  "Placez des vignettes de champions directement sur la carte de la Faille. Dessinez des déplacements, annotez des positions et visualisez vos compositions d'équipe de façon claire.",
     homeBoardBtn:   "Aller au Board",
     footerNote:  "Projet fan — non affilié à Riot Games.",
-    footerSupport: "Soutenir sur",
     blueTeam: "Équipe Bleue", redTeam: "Équipe Rouge",
     bans: "Bans", picks: "Picks", all: "Tous", firstPick: "First Pick",
     swapSides: "Inverser First Pick", resetGame: "↺ Reset Picks/Bans", nextGame: "Game suivante →", resetSeries: "↺ Reset série",
@@ -86,7 +84,6 @@ const TRANSLATIONS = {
     homeBoardDesc:  "Coloca fichas de campeones directamente en el mapa de la Grieta. Dibuja jugadas, anota posiciones y visualiza tus composiciones de equipo de forma clara.",
     homeBoardBtn:   "Ir al Board",
     footerNote:  "Proyecto fan — no afiliado a Riot Games.",
-    footerSupport: "Apoyar en",
     blueTeam: "Equipo Azul", redTeam: "Equipo Rojo",
     bans: "Bans", picks: "Picks", all: "Todos", firstPick: "First Pick",
     swapSides: "Cambiar First Pick", resetGame: "↺ Reset Picks/Bans", nextGame: "Siguiente →", resetSeries: "↺ Reset serie",
@@ -105,7 +102,8 @@ const TRANSLATIONS = {
 
 // ============================================================
 // MAPPING CHAMPION → RÔLES DE JEU
-// Source : rôles principaux dans le client LoL (patch 14.x)
+// Les clés sont les identifiants Data Dragon, qui diffèrent parfois
+// du nom affiché (Wukong = MonkeyKing, Kai'Sa = Kaisa...).
 // Un champion peut avoir plusieurs rôles.
 // Clés : "top", "jungle", "mid", "adc", "support"
 // ============================================================
@@ -125,7 +123,7 @@ const CHAMPION_ROLES = {
   Aurora:       ["mid","top"],
   Azir:         ["mid"],
   Bard:         ["support"],
-  BelVeth:      ["jungle"],
+  Belveth:      ["jungle"],
   Blitzcrank:   ["support"],
   Brand:        ["support","mid"],
   Braum:        ["support"],
@@ -133,7 +131,7 @@ const CHAMPION_ROLES = {
   Caitlyn:      ["adc"],
   Camille:      ["top"],
   Cassiopeia:   ["mid"],
-  ChoGath:      ["top","support"],
+  Chogath:      ["top","support"],
   Corki:        ["mid"],
   Darius:       ["top"],
   Diana:        ["jungle","mid"],
@@ -165,7 +163,7 @@ const CHAMPION_ROLES = {
   Jayce:        ["top","mid"],
   Jhin:         ["adc"],
   Jinx:         ["adc"],
-  KaiSa:        ["adc"],
+  Kaisa:        ["adc"],
   Kalista:      ["adc"],
   Karma:        ["support","mid","top"],
   Karthus:      ["jungle","mid","adc"],
@@ -174,16 +172,17 @@ const CHAMPION_ROLES = {
   Kayle:        ["top","mid"],
   Kayn:         ["jungle"],
   Kennen:       ["top"],
-  KhaZix:       ["jungle"],
+  Khazix:       ["jungle"],
   Kindred:      ["jungle"],
   Kled:         ["top"],
   KogMaw:       ["adc"],
   KSante:       ["top"],
-  LeBlanc:      ["mid"],
+  Leblanc:      ["mid"],
   LeeSin:       ["jungle"],
   Leona:        ["support"],
   Lillia:       ["jungle"],
   Lissandra:    ["mid","top"],
+  Locke:        ["mid"],
   Lucian:       ["adc","mid"],
   Lulu:         ["support","top"],
   Lux:          ["support","mid"],
@@ -192,6 +191,7 @@ const CHAMPION_ROLES = {
   Maokai:       ["support","top","jungle"],
   MasterYi:     ["jungle"],
   Mel:          ["mid"],
+  Milio:        ["support"],
   MissFortune:  ["adc"],
   Mordekaiser:  ["top","mid"],
   Morgana:      ["support","mid"],
@@ -203,7 +203,7 @@ const CHAMPION_ROLES = {
   Nidalee:      ["jungle"],
   Nilah:        ["adc"],
   Nocturne:     ["jungle","mid"],
-  NunuWillump:  ["jungle"],
+  Nunu:         ["jungle"],
   Olaf:         ["jungle","top"],
   Orianna:      ["mid"],
   Ornn:         ["top"],
@@ -213,6 +213,7 @@ const CHAMPION_ROLES = {
   Qiyana:       ["mid","jungle"],
   Quinn:        ["top"],
   Rakan:        ["support"],
+  Rammus:       ["jungle"],
   RekSai:       ["jungle"],
   Rell:         ["support"],
   Renata:       ["support"],
@@ -255,7 +256,7 @@ const CHAMPION_ROLES = {
   Varus:        ["adc","mid"],
   Vayne:        ["adc","top"],
   Veigar:       ["mid","support"],
-  VelKoz:       ["support","mid"],
+  Velkoz:       ["support","mid"],
   Vex:          ["mid"],
   Vi:           ["jungle"],
   Viego:        ["jungle"],
@@ -263,20 +264,21 @@ const CHAMPION_ROLES = {
   Vladimir:     ["top","mid"],
   Volibear:     ["top","jungle"],
   Warwick:      ["jungle","top"],
-  Wukong:       ["jungle","top"],
+  MonkeyKing:   ["jungle","top"],
   Xayah:        ["adc"],
   Xerath:       ["support","mid"],
   XinZhao:      ["jungle"],
   Yasuo:        ["mid","top"],
   Yone:         ["mid","top"],
   Yorick:       ["top"],
+  Yunara:       ["adc"],
   Yuumi:        ["support"],
+  Zaahen:       ["top","jungle"],
   Zac:          ["jungle"],
   Zed:          ["mid","jungle"],
   Zeri:         ["adc"],
   Ziggs:        ["adc","mid"],
   Zilean:       ["support","mid"],
-  ZileanSupport:["support"],
   Zoe:          ["mid"],
   Zyra:         ["support","mid"],
 }
@@ -284,6 +286,11 @@ const CHAMPION_ROLES = {
 // Retourne les rôles d'un champion (tableau), [] si inconnu
 function getChampRoles(championId) {
   return CHAMPION_ROLES[championId] || []
+}
+
+// Simplifie un nom pour la recherche : "Kai'Sa" → "kaisa", "Dr. Mundo" → "drmundo"
+function normalizeName(name) {
+  return name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "")
 }
 
 
@@ -371,46 +378,3 @@ function initNavbar() {
     link.classList.toggle("active", link.getAttribute("href") === page)
   })
 }
-
-
-// ============================================================
-// AVERTISSEMENT AVANT RECHARGEMENT / FERMETURE
-// Pas de popup si on navigue entre les pages du site.
-// ============================================================
-let _hasInteracted = false
-let _navigatingInternally = false
-
-function markInteraction() { _hasInteracted = true }
-
-// Détecter les clics sur les liens internes du site
-document.addEventListener("click", function(e) {
-  const link = e.target.closest("a[href]")
-  if (link) {
-    const href = link.getAttribute("href")
-    if (href && !href.startsWith("http") && link.target !== "_blank") {
-      _navigatingInternally = true
-    }
-  }
-})
-
-window.addEventListener("beforeunload", function(e) {
-  // Pas de popup si navigation interne (changement d'onglet du site)
-  if (_navigatingInternally) return
-
-  const draftSave = localStorage.getItem("draftforge_state")
-  const boardSave = localStorage.getItem("draftforge_board")
-  const tlTitle   = localStorage.getItem("draftforge_tl_title")
-
-  // Pas de popup si le site est "vide"
-  if (!_hasInteracted && !draftSave && !boardSave && !tlTitle) return
-
-  // Effacer la draft, la tier list et le board — ils repartent à zéro au prochain chargement
-  localStorage.removeItem("draftforge_state")
-  localStorage.removeItem("draftforge_tl_state")
-  localStorage.removeItem("draftforge_tl_title")
-  localStorage.removeItem("draftforge_board")
-  localStorage.removeItem("draftforge_tl_title")
-
-  e.preventDefault()
-  e.returnValue = ""
-})

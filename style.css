@@ -332,13 +332,6 @@ a { text-decoration: none; color: inherit; }
   letter-spacing: 0.04em;
 }
 
-.footer-patreon {
-  position: absolute;
-  left: 20px;
-  font-size: 15px;
-  color: var(--text-muted);
-}
-
 .footer-sep { color: var(--text-dim); }
 
 .footer-link {
@@ -383,70 +376,52 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* ============================================================
-   EMPLACEMENTS PUBLICITAIRES FIXES (côtés gauche et droite)
-   Positionnés en dehors du contenu principal (max 1500px)
-   Ne modifient pas la mise en page existante
+   PETITS ÉCRANS (navbar, footer, popups)
    ============================================================ */
 
-.ad-wrap {
-  position: fixed;
-  top: 50%;
-  transform: translateY(-45%);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  z-index: 5;
-  pointer-events: none;
+/* Navbar sur deux lignes : logo + langues, puis menu */
+@media (max-width: 1100px) {
+  :root { --nav-h: 104px; }
+
+  .navbar {
+    flex-wrap: wrap;
+    align-content: center;
+    padding: 0 12px;
+    gap: 6px 12px;
+  }
+  .nav-box { height: 42px; }
+  .nav-logo { font-size: 20px; }
+  .nav-logo-img { height: 32px; width: 32px; }
+  .nav-group-label { display: none; }
+
+  .nav-links {
+    position: static;
+    order: 3;
+    width: 100%;
+    margin: 0;
+    padding: 3px;
+  }
+  .nav-link { flex: 1; padding: 6px 4px; font-size: 16px; }
 }
 
-.ad-wrap-left  { left:  calc(50% - 750px - 191px); }
-.ad-wrap-right { right: calc(50% - 750px - 191px); }
+@media (max-width: 700px) {
+  body { font-size: 16px; padding-bottom: 0; }
 
-/* Mini rectangle "Ad" au-dessus — même largeur, collé */
-.ad-tag {
-  background: rgba(20, 15, 8, 0.85);
-  border: 1px solid var(--border-m);
-  border-radius: var(--r) var(--r) 0 0;
-  padding: 3px 0;
-  font-family: var(--f-display);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--text-dim);
-  user-select: none;
-  text-align: center;
-}
+  .nav-link { font-size: 14px; letter-spacing: 0.02em; }
+  .nav-right .nav-box { padding: 3px; }
+  .nav-group { padding: 0; }
+  .lang-btn { padding: 6px 7px; font-size: 13px; gap: 4px; }
+  .flag-img, .flag-diagonal { width: 21px; height: 14px; }
 
-/* Rectangle principal */
-.ad-slot {
-  width: 185px;
-  height: 710px;
-  background: rgba(20, 15, 8, 0.7);
-  border: 1px solid var(--border-m);
-  border-top: none;
-  border-radius: 0 0 var(--r) var(--r);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 14px;
-  box-sizing: border-box;
-}
+  .site-footer {
+    position: static;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .footer-version { position: static; font-size: 13px; }
 
-.ad-slot-msg {
-  font-size: 11px;
-  color: var(--text-dim);
-  text-align: center;
-  line-height: 1.6;
-  user-select: none;
-}
-
-/* Cacher les slots si pas assez de place */
-@media (max-width: 1900px) {
-  .ad-wrap-left  { left:  8px; }
-  .ad-wrap-right { right: 8px; }
-}
-@media (max-width: 1720px) {
-  .ad-wrap { display: none; }
+  .confirm-box { padding: 22px 20px; }
 }

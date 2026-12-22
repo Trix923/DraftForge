@@ -38,6 +38,8 @@ const PALETTE_COLORS = [
 const tlState = {
   roleFilter:  "all",
   colorPopup:  null,
+  selected:    null,  // carte sélectionnée au clic / au doigt
+  ready:       false, // passe à true une fois la sauvegarde précédente relue
 }
 
 let tierCounter = 0
@@ -64,6 +66,8 @@ function createColumn(tierDropArea, colId) {
     const card    = document.querySelector(`.tl-champ[data-id="${champId}"]`)
     if (card) { this.appendChild(card); saveTLState() }
   })
+
+  col.addEventListener("click", function() { placeSelected(this) })
 
   tierDropArea.appendChild(col)
   return col
@@ -127,6 +131,7 @@ function createTier(label, color) {
     overlay.classList.add("active")
     document.getElementById("tl-confirm-delete-yes").onclick = function() {
       overlay.classList.remove("active")
+      selectChamp(null)
       dropArea.querySelectorAll(".tl-champ").forEach(function(card) {
         document.getElementById("tl-pool").appendChild(card)
       })
@@ -192,7 +197,7 @@ function createChampCard(champ) {
   card.className      = "tl-champ"
   card.draggable      = true
   card.dataset.id     = champ.id
-  card.dataset.name   = champ.name.toLowerCase()
+  card.dataset.name   = normalizeName(champ.name)
   card.dataset.tags   = champ.tags.map(t => t.toLowerCase()).join(",")
 
   const img = document.createElement("img")
@@ -206,7 +211,18 @@ function createChampCard(champ) {
   card.appendChild(img)
   card.appendChild(span)
 
+  card.addEventListener("click", function(e) {
+    e.stopPropagation()
+    const selected = tlState.selected
+    if (selected && selected !== card && selected.parentElement !== card.parentElement) {
+      placeSelected(card.parentElement)
+    } else {
+      selectChamp(selected === card ? null : card)
+    }
+  })
+
   card.addEventListener("dragstart", function(e) {
+    selectChamp(null)
     card.classList.add("dragging")
     e.dataTransfer.setData("text/plain", champ.id)
     e.dataTransfer.effectAllowed = "move"
@@ -221,6 +237,52 @@ function createChampCard(champ) {
   })
 
   return card
+}
+
+// ============================================================
+// SÉLECTION AU CLIC / AU DOIGT
+// Le glisser-déposer marche mal sur téléphone : on touche un
+// champion, puis le tier où le placer (ou le pool pour le retirer).
+// Sur petit écran, une barre en bas propose directement les tiers.
+// ============================================================
+function selectChamp(card) {
+  if (tlState.selected) tlState.selected.classList.remove("selected")
+  tlState.selected = card
+  if (card) card.classList.add("selected")
+  renderQuickbar()
+}
+
+function placeSelected(zone) {
+  const card = tlState.selected
+  if (!card) return
+  selectChamp(null)
+  if (card.parentElement === zone) return
+  zone.appendChild(card)
+  saveTLState()
+}
+
+function renderQuickbar() {
+  const bar  = document.getElementById("tl-quickbar")
+  const card = tlState.selected
+  bar.innerHTML = ""
+  bar.classList.toggle("active", !!card)
+  if (!card) return
+
+  document.querySelectorAll("#tl-tiers .tier-row").forEach(function(row) {
+    const btn = document.createElement("button")
+    btn.className        = "tl-quick-btn"
+    btn.textContent      = row.querySelector(".tier-label-text").textContent
+    btn.style.background = row.querySelector(".tier-label").style.background
+    btn.addEventListener("click", function() { placeSelected(row.querySelector(".tier-col")) })
+    bar.appendChild(btn)
+  })
+
+  // Croix : retire le champion de son tier, ou annule la sélection
+  const cancel = document.createElement("button")
+  cancel.className   = "tl-quick-btn tl-quick-cancel"
+  cancel.textContent = "×"
+  cancel.addEventListener("click", function() { placeSelected(document.getElementById("tl-pool")) })
+  bar.appendChild(cancel)
 }
 
 // ============================================================
@@ -240,7 +302,7 @@ function onDragLeave(e) {
 // FILTRAGE (recherche + rôle)
 // ============================================================
 function filterTLChampions() {
-  const search = document.getElementById("tl-search").value.toLowerCase().trim()
+  const search = normalizeName(document.getElementById("tl-search").value)
   const role   = tlState.roleFilter
   document.querySelectorAll(".tl-champ").forEach(function(card) {
     const nameOk = card.dataset.name.includes(search)
@@ -263,6 +325,7 @@ function updateTLResetBtn() {
 }
 
 function saveTLState() {
+  if (!tlState.ready) return
   const tiers = []
   document.querySelectorAll(".tier-row").forEach(function(row) {
     const labelEl = row.querySelector(".tier-label-text")
@@ -282,7 +345,6 @@ function saveTLState() {
     })
   })
   localStorage.setItem(TL_SAVE_KEY, JSON.stringify({ tiers }))
-  markInteraction()
   updateTLResetBtn()
 }
 
@@ -354,6 +416,7 @@ function restoreTLState() {
         overlay.classList.add("active")
         document.getElementById("tl-confirm-delete-yes").onclick = function() {
           overlay.classList.remove("active")
+          selectChamp(null)
           dropArea.querySelectorAll(".tl-champ").forEach(function(card) {
             document.getElementById("tl-pool").appendChild(card)
           })
@@ -380,6 +443,7 @@ function restoreTLState() {
 
 
 function resetTierList() {
+  selectChamp(null)
   const pool = document.getElementById("tl-pool")
   document.querySelectorAll(".tier-col").forEach(function(col) {
     col.querySelectorAll(".tl-champ").forEach(function(card) {
@@ -400,6 +464,7 @@ async function loadTLChampions() {
 
   // Restaurer l'état sauvegardé une fois les champions en place
   restoreTLState()
+  tlState.ready = true
   updateTLResetBtn()
 }
 
@@ -437,6 +502,8 @@ function initTierList() {
     const card    = document.querySelector(`.tl-champ[data-id="${champId}"]`)
     if (card) { pool.appendChild(card); saveTLState() }
   })
+
+  pool.addEventListener("click", function() { placeSelected(pool) })
 
   // Boutons de la toolbar
   document.getElementById("tl-add-tier").addEventListener("click", function() {
