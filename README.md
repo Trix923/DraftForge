@@ -7,8 +7,8 @@ Le site est disponible en anglais, en français et en espagnol.
 ## Fonctionnalités
 
 - **Draft** : picks et bans tour par tour dans l'ordre compétitif, en BO1, BO3 ou BO5, avec suivi de la série et mode fearless.
-- **Tier List** : glisser-déposer des champions dans des tiers dont on choisit le nom et la couleur, avec recherche et filtre par rôle.
-- **Tableau** : placement de champions sur la carte de la Faille, dessin au crayon, zoom, annuler et rétablir.
+- **Tier List** : glisser-déposer des champions dans des tiers dont on choisit le nom et la couleur, avec recherche et filtre par rôle. Sur téléphone, on touche un champion puis son tier.
+- **Tableau** : placement de champions sur la carte de la Faille, dessin au crayon, zoom, annuler et rétablir. Fonctionne aussi au doigt.
 
 ## Lancer le projet
 
