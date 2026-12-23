@@ -75,6 +75,10 @@ function createTier({ label, color }) {
       </div>
       <div class="tier-drop"></div>
     </div>
+    <div class="tier-move">
+      <button class="tier-move-btn" data-move="up" data-i18n-title="tlMoveUp" title="${t("tlMoveUp")}">▲</button>
+      <button class="tier-move-btn" data-move="down" data-i18n-title="tlMoveDown" title="${t("tlMoveDown")}">▼</button>
+    </div>
     <button class="tier-delete" data-i18n-title="tlDelete" title="${t("tlDelete")}">×</button>`
 
   const labelBox  = wrap.querySelector(".tier-label")
@@ -85,6 +89,7 @@ function createTier({ label, color }) {
 
   labelText.addEventListener("input", save)
   wrap.querySelector(".tier-color-btn").addEventListener("click", e => openPalette(e.target, labelBox))
+  wrap.querySelectorAll(".tier-move-btn").forEach(btn => btn.addEventListener("click", () => moveTier(wrap, btn.dataset.move)))
   wrap.querySelector(".tier-delete").addEventListener("click", () => confirmDialog({
     title: "tlConfirmDeleteTitle", message: "tlConfirmDeleteMsg", yes: "confirmClearYes", no: "confirmClearNo",
   }, () => {
@@ -97,6 +102,17 @@ function createTier({ label, color }) {
 
   tiersEl.appendChild(wrap)
   return zone
+}
+
+// Échange un tier avec son voisin du dessus ou du dessous.
+// C'est le voisin qu'on déplace : le bouton cliqué garde ainsi le focus.
+function moveTier(wrap, direction) {
+  const neighbour = direction === "up" ? wrap.previousElementSibling : wrap.nextElementSibling
+  if (!neighbour) return
+  if (direction === "up") wrap.after(neighbour)
+  else wrap.before(neighbour)
+  renderQuickbar()
+  save()
 }
 
 // Petite palette de couleurs sous le bouton

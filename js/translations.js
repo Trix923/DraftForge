@@ -39,8 +39,8 @@ const TRANSLATIONS = {
     // Tableau et popups
     boardBlue: "Blue", boardRed: "Red",
     boardHand: "Move", boardPen: "Draw",
-    tlColor: "Change color", tlDelete: "Delete tier",
-    createdBy: "Created by",
+    tlColor: "Change color", tlDelete: "Delete tier", tlMoveUp: "Move up", tlMoveDown: "Move down",
+    createdBy: "Created by", reportBug: "Report a bug",
     boardUndo: "↩ Undo",
     boardRedo: "↪ Redo",
     boardClear: "Clear all",
@@ -85,8 +85,8 @@ const TRANSLATIONS = {
     // Tableau et popups
     boardBlue: "Bleu", boardRed: "Rouge",
     boardHand: "Déplacer", boardPen: "Dessiner",
-    tlColor: "Changer la couleur", tlDelete: "Supprimer le tier",
-    createdBy: "Créé par",
+    tlColor: "Changer la couleur", tlDelete: "Supprimer le tier", tlMoveUp: "Monter", tlMoveDown: "Descendre",
+    createdBy: "Créé par", reportBug: "Signaler un bug",
     boardUndo: "↩ Annuler",
     boardRedo: "↪ Rétablir",
     boardClear: "Tout effacer",
@@ -131,8 +131,8 @@ const TRANSLATIONS = {
     // Tableau et popups
     boardBlue: "Azul", boardRed: "Rojo",
     boardHand: "Mover", boardPen: "Dibujar",
-    tlColor: "Cambiar el color", tlDelete: "Eliminar el tier",
-    createdBy: "Creado por",
+    tlColor: "Cambiar el color", tlDelete: "Eliminar el tier", tlMoveUp: "Subir", tlMoveDown: "Bajar",
+    createdBy: "Creado por", reportBug: "Informar de un error",
     boardUndo: "↩ Deshacer",
     boardRedo: "↪ Rehacer",
     boardClear: "Borrar todo",

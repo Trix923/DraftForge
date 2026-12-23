@@ -11,6 +11,9 @@ const PAGES = [
   { id: "board",    href: "board.html",    label: "navBoard" },
 ]
 
+const VERSION = "v0.1.0-beta"
+const REPO    = "https://github.com/Trix923/DraftForge"
+
 const LANGUAGES = [
   { id: "en", flags: ["us", "gb"] },
   { id: "fr", flags: ["fr"] },
@@ -93,8 +96,9 @@ function renderFooter() {
     <p class="footer-note" data-i18n="footerNote"></p>
     <p class="footer-credits">
       <span data-i18n="createdBy"></span> <a class="footer-link" href="https://x.com/Trix9232" target="_blank" rel="noopener">Trix</a>
-      <span class="footer-sep">·</span> v1.1
-      <span class="footer-sep">·</span> <a class="footer-link" href="https://github.com/Trix923/DraftForge" target="_blank" rel="noopener">GitHub</a>
+      <span class="footer-sep">·</span> ${VERSION}
+      <span class="footer-sep">·</span> <a class="footer-link" href="${REPO}" target="_blank" rel="noopener">GitHub</a>
+      <span class="footer-sep">·</span> <a class="footer-link" href="${REPO}/issues/new" target="_blank" rel="noopener" data-i18n="reportBug"></a>
     </p>
   </footer>`)
 }

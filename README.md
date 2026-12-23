@@ -4,10 +4,12 @@ DraftForge est un outil fan gratuit pour les joueurs de League of Legends. Il r�
 
 Le site est disponible en anglais, en français et en espagnol.
 
+**Version bêta (v0.1.0-beta)** : [essayer DraftForge](https://trix923.github.io/DraftForge/) · [signaler un bug](https://github.com/Trix923/DraftForge/issues/new)
+
 ## Fonctionnalités
 
 - **Draft** : picks et bans tour par tour dans l'ordre compétitif, en BO1, BO3 ou BO5, avec suivi de la série et mode fearless.
-- **Tier List** : glisser-déposer des champions dans des tiers dont on choisit le nom et la couleur, avec recherche et filtre par rôle. Sur téléphone, on touche un champion puis son tier.
+- **Tier List** : glisser-déposer des champions dans des tiers dont on choisit le nom, la couleur et l'ordre, avec recherche et filtre par rôle. Sur téléphone, on touche un champion puis son tier.
 - **Tableau** : placement de champions sur la carte de la Faille, dessin au crayon, zoom, annuler et rétablir. Fonctionne aussi au doigt.
 
 ## Lancer le projet
@@ -47,6 +49,7 @@ assets/
 - **Nouveau champion** : il apparaît tout seul. Ajouter seulement son rôle dans `CHAMPION_ROLES` (`js/champions.js`).
 - **Texte** : modifier la clé dans les trois langues de `js/translations.js`.
 - **Couleurs** : modifier les variables en haut de `css/base.css`.
+- **Numéro de version** : modifier `VERSION` en haut de `js/common.js`, et la ligne « Version bêta » de ce README.
 
 ## Licence
 

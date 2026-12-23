@@ -386,7 +386,7 @@ a { text-decoration: none; color: inherit; }
   .lang-btn { padding: 6px 7px; font-size: 13px; gap: 4px; }
   .flag-img, .flag-diagonal { width: 21px; height: 14px; }
 
-  .footer-credits { font-size: 14px; }
+  .footer-credits { font-size: 14px; white-space: normal; }
   .search-input { font-size: 16px; } /* moins de 16px : iOS zoome sur le champ */
   .role-btn { padding: 8px 11px; }
 
